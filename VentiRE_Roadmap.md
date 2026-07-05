@@ -11,7 +11,7 @@
 |---|---|---|
 | `path_1` (parsing) | PDF → Markdown via LlamaParse | Un seul fichier en dur, pas de métadonnées de page conservées, API LlamaParse partiellement obsolète |
 | `path_2` (indexation) | Markdown → Index vectoriel | Pas de `chunk_size`/`overlap` explicite, pas de métadonnées enrichies, embedding anglais sur corpus français |
-| `path_4` (RAG query) | Retrieval hybride + reranking + LLM | Rechargement d'index fragile, pas de gestion d'erreur, sources jamais exposées |
+| `path_3` (RAG_Engin) | Retrieval hybride + reranking + LLM | Rechargement d'index fragile, pas de gestion d'erreur, sources jamais exposées |
 | `app.py` (Streamlit) | Interface utilisateur | Pas de cache (rechargement à chaque question), pas d'affichage des sources, erreurs brutes affichées |
 
 **Diagnostic central** : la chaîne de traçabilité de la source est cassée dès le parsing et jamais réparée en aval. C'est le point unique qui, une fois corrigé, améliore à la fois la fiabilité technique ET la qualité de la démo.
@@ -68,7 +68,7 @@
 
 ---
 
-### 2.3 `path_4` — Moteur RAG (retrieval + reranking + LLM)
+### 2.3 `RAG_Engin` — Moteur RAG (retrieval + reranking + LLM)
 
 **Améliorations à apporter :**
 
@@ -97,7 +97,7 @@
 
 ---
 
-### 2.4 `app.py` — Interface Streamlit
+### 2.4 `web_app.py` — Interface Streamlit
 
 **Améliorations à apporter :**
 
@@ -183,7 +183,7 @@
 
 | Semaine | Contenu |
 |---|---|
-| 1 | Corrections de robustesse (`path_4`, `path_2`, `path_1`, `app.py`) + changement d'embedding vers BGE-M3 |
+| 1 | Corrections de robustesse (`path_3`, `path_2`, `path_1`, `web_app.py`) + changement d'embedding vers BGE-M3 |
 | 1-2 | Affichage des sources de bout en bout (parsing → indexation → query engine → interface) |
 | 2-3 | Construction du jeu d'évaluation (15-30 questions) + mesure des métriques RAG |
 | 3-4 | Ajout des 3 nouveaux documents + metadata filtering + rule engine minimal (1-2 règles) |
