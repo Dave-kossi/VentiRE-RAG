@@ -149,7 +149,7 @@ lu en mention dans un autre texte et confondu avec une source directe.
 VentiRE/
 ├── etape_1_parsing.py       # PDF → Markdown (pymupdf4llm, 100% local)
 ├── etape_2_indexing.py      # Markdown → VectorStoreIndex (chunking hybride + métadonnées)
-├── path_4.py                # Moteur RAG (retrieval hybride + reranking + LLM)
+├── RAG_Engin.py                # Moteur RAG (retrieval hybride + reranking + LLM)
 ├── pdf_generator.py         # Génération de rapports PDF multi-échanges (fpdf2)
 ├── web_app.py               # Interface Streamlit avec export PDF de session
 ├── data_source/             # Fichiers Markdown générés par l'étape 1
@@ -200,8 +200,8 @@ python etape_2_indexing.py
 streamlit run web_app.py
 
 # Optionnel : tester en ligne de commande
-python path_4.py "Quel est le débit minimal en cuisine pour un logement neuf ?"
-python path_4.py -s ./storage_re2020 "Quelles obligations ERP pour la qualité de l'air ?"
+python RAG_Engin.py "Quel est le débit minimal en cuisine pour un logement neuf ?"
+python RAG_Engin.py -s ./storage_re2020 "Quelles obligations ERP pour la qualité de l'air ?"
 ```
 
 ---
