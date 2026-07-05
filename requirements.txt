@@ -1,0 +1,49 @@
+# ============================================================
+# VentiRE — Requirements
+# Système RAG local pour la réglementation ventilation (France)
+# Python 3.12
+# ============================================================
+
+# --- Interface utilisateur ---
+streamlit>=1.35.0
+
+# --- RAG & LLM (LlamaIndex) ---
+llama-index-core>=0.10.50
+llama-index-llms-ollama>=0.2.0
+llama-index-embeddings-fastembed>=0.2.0
+llama-index-retrievers-bm25>=0.2.0
+llama-index-postprocessor-cohere-rerank>=0.2.0
+
+# --- Embedding model (téléchargé automatiquement par FastEmbed) ---
+# sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+fastembed>=0.3.0
+
+# --- Parsing PDF (100% local, open source) ---
+pymupdf4llm>=0.0.17
+
+# --- Génération de rapports PDF ---
+fpdf2>=2.7.9
+
+# --- Variables d'environnement ---
+python-dotenv>=1.0.0
+
+# --- Utilitaires standard ---
+pathlib2>=2.3.7
+
+# ============================================================
+# NOTES D'INSTALLATION
+# ============================================================
+# 1. Ollama (LLM local) — à installer séparément :
+#    https://ollama.ai
+#    ollama pull mistral
+#    ollama serve
+#
+# 2. Cohere API (reranking — optionnel) :
+#    Créer un compte sur https://cohere.com
+#    Ajouter COHERE_API_KEY=votre_clé dans le fichier .env
+#    Sans cette clé, le système fonctionne en mode retrieval hybride brut
+#
+# 3. Aucune clé API cloud requise pour le parsing et l'indexation :
+#    pymupdf4llm remplace LlamaParse (service cloud payant)
+#    FastEmbed télécharge le modèle d'embedding localement au premier lancement
+# ============================================================
