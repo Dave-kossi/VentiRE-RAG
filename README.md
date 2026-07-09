@@ -388,7 +388,7 @@ https://www.linkedin.com/in/kossi-noumagno
 
 ---
 
-# 🎯 Vision du projet
+#  Vision du projet
 
 VentiRE n'a pas vocation à remplacer les ingénieurs.
 
