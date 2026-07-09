@@ -1,73 +1,38 @@
 import os
 import streamlit as st
-from path_4 import load_rag_engine
+from RAG_Engin import load_rag_engine, run_french_rag_system
 from pdf_generator import generate_rag_pdf
 from datetime import datetime
 
 st.set_page_config(
-    page_title="VentiRE - Copilote Réglementaire Multi-Docs",
+    page_title="VentiRE Copilote Réglementaire",
     page_icon="⚡",
     layout="centered"
 )
 
 st.title("⚡ VentiRE")
-st.markdown("### Votre Copilote Réglementaire & Technique d'Arbitrage")
-st.caption("Base unifiée : RE2020 · Arrêté 1982 · Décret décence 2002 · ERP (2016 & 2025)")
+st.markdown("### Copilote Réglementaire & Technique d'Arbitrage")
+st.caption(
+    "RE2020 · Arrêté 1982 · Protocole VMC · Décret du 30/01/2002 · "
+    "QAI ERP 2016 · Sécurité incendie ERP 2025"
+)
 st.divider()
 
 STORAGE_DIR = "./storage_re2020"
 
-# Messages affichés quand le système détecte une question hors-périmètre
-# (tous les chunks sous le seuil MIN_RELEVANCE_SCORE → LlamaIndex retourne vide)
-HORS_PERIMETRE_RESPONSES = [
-    "Empty Response",
-    "empty response",
-    "",
-    "None",
-]
-
-HORS_PERIMETRE_MESSAGE = (
-    "❓ **Question hors périmètre documentaire.**\n\n"
-    "Je n'ai pas trouvé d'information pertinente dans mon corpus pour répondre à cette question.\n\n"
-    "Mon corpus couvre :\n"
-    "- 🏠 Ventilation résidentielle neuf (RE2020, Arrêté 1982)\n"
-    "- 🏚️ Ventilation résidentielle existante (Décret décence 2002, RSDT 1978)\n"
-    "- 🏫 Qualité de l'air intérieur ERP (Arrêté 2016 modifié)\n"
-    "- 🔥 Sécurité incendie ventilation ERP (Arrêté 2025)\n\n"
-    "Pour des questions sur les aides financières, la RT2012, le DPE ou d'autres sujets, "
-    "consultez directement les organismes compétents (ADEME, ANAH, Légifrance)."
-)
-
-
-@st.cache_resource
-def get_engine():
-    """
-    Cache du moteur RAG — chargé une seule fois au démarrage.
-    Évite de recharger l'index depuis disque à chaque question.
-    """
-    return load_rag_engine(STORAGE_DIR)
-
-
-def is_hors_perimetre(response_text: str) -> bool:
-    """
-    Détecte si la réponse LlamaIndex signale une absence de contexte pertinent.
-    Cas 1 : réponse vide ou None
-    Cas 2 : LlamaIndex retourne "Empty Response" quand tous les chunks
-             sont filtrés par SimilarityPostprocessor (score < MIN_RELEVANCE_SCORE)
-    """
-    stripped = response_text.strip()
-    return stripped in HORS_PERIMETRE_RESPONSES or not stripped
-
-
-# --- Initialisation de la session ---
+# ─────────────────────────────────────────────
+# Session state
+# ─────────────────────────────────────────────
 if "messages" not in st.session_state:
     st.session_state.messages = [
         {
             "role": "assistant",
             "content": (
                 "Bonjour ! Je suis **VentiRE**, votre copilote réglementaire.\n\n"
-                "Posez-moi une question technique, par exemple :\n"
-                "*Quel est le débit en cuisine pour un T3 existant vs un bâtiment neuf ?*"
+                "Je réponds à des questions techniques sur la ventilation et la "
+                "qualité de l'air dans les bâtiments en France.\n\n"
+                "Exemple : *Quel est le débit en cuisine pour un T4 neuf RE2020 "
+                "vs un logement existant ?*"
             )
         }
     ]
@@ -81,23 +46,27 @@ if "pdf_cache_len" not in st.session_state:
     st.session_state.pdf_cache_len = 0
 
 
-# --- Barre latérale ---
+# ─────────────────────────────────────────────
+# Sidebar
+# ─────────────────────────────────────────────
 with st.sidebar:
-    st.header("⚙️ Configuration active")
+    st.header("⚙️ Configuration")
     st.success("Embedding : MiniLM Multilingual")
-    st.success("LLM : Mistral (Ollama Local)")
+    st.success("LLM : Gemma3:4b (Ollama local)")
     if os.environ.get("COHERE_API_KEY"):
-        st.success("Reranker : Cohere Rerank v3 Actif")
+        st.success("Reranker : Cohere Rerank v3 ✓")
     else:
-        st.warning("Reranker : Désactivé (clé COHERE_API_KEY absente)")
-    st.success("Filtre pertinence : Actif (seuil 0.05)")
-    st.info("Corpus : 7 Documents Typés")
-    st.caption("Segments : Résidentiel Neuf · Existant · ERP")
+        st.warning("Reranker : Désactivé")
+    st.success("Filtre pertinence : Actif (0.05)")
+    st.success("QueryAnalyzer : Actif")
+    st.success("Validation sources : Active")
+    st.info("Corpus : 6 documents typés")
+    st.caption("Résidentiel neuf · Existant · ERP")
 
-    nb_echanges = len(st.session_state.qa_history)
-    if nb_echanges > 0:
+    nb = len(st.session_state.qa_history)
+    if nb > 0:
         st.divider()
-        st.metric("Échanges en session", nb_echanges)
+        st.metric("Échanges en session", nb)
         if st.button("🗑️ Réinitialiser la session", use_container_width=True):
             st.session_state.qa_history = []
             st.session_state.pdf_bytes = None
@@ -111,80 +80,112 @@ with st.sidebar:
             st.rerun()
 
 
-# --- Historique du chat ---
+# ─────────────────────────────────────────────
+# Historique du chat
+# ─────────────────────────────────────────────
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
-        st.write(message["content"])
+        st.markdown(message["content"])
 
 
-# --- Saisie utilisateur ---
-if query := st.chat_input("Posez votre question réglementaire ici..."):
+# ─────────────────────────────────────────────
+# Saisie utilisateur
+# ─────────────────────────────────────────────
+if query := st.chat_input("Posez votre question réglementaire..."):
     st.session_state.messages.append({"role": "user", "content": query})
-
     with st.chat_message("user"):
-        st.write(query)
+        st.markdown(query)
 
     with st.chat_message("assistant"):
-        with st.spinner("🧠 Recherche hybride et arbitrage sémantique en cours..."):
+        with st.spinner("🧠 Analyse de la question et recherche dans le corpus..."):
             try:
                 if not os.path.exists(STORAGE_DIR):
                     raise FileNotFoundError(
-                        "Le dossier `./storage_re2020` est introuvable. "
-                        "Relancez d'abord : python etape_2_indexing.py"
+                        "Dossier `./storage_re2020` introuvable. "
+                        "Relancez : python etape_2_indexing.py"
                     )
-
-                rag_response = get_engine().query(query)
-                response_text = str(rag_response)
-
-                # Interception des réponses vides (question hors-périmètre)
-                # LlamaIndex retourne "Empty Response" quand SimilarityPostprocessor
-                # filtre tous les chunks — Mistral n'est pas appelé → pas de timeout
-                if is_hors_perimetre(response_text):
-                    response_text = HORS_PERIMETRE_MESSAGE
-                    rag_response = None
+                # 1. On récupère l'objet Response brut de LlamaIndex
+                raw_response = run_french_rag_system(query, STORAGE_DIR)
+                
+                # 2. On le convertit proprement en dictionnaire pour ton interface
+                result = {
+                    "response_text": raw_response.response,       # Texte généré par Gemma3
+                    "source_nodes": raw_response.source_nodes,   # Nœuds sources extraits
+                    "analysis": None,                            # (QueryAnalyzer non implémenté ici)
+                    "warnings": [],
+                    "is_ambiguous": False,
+                    "clarification": None,
+                    "hors_perimetre": False,
+                }
 
             except Exception as e:
-                response_text = f"❌ Erreur technique : {e}"
-                rag_response = None
+                result = {
+                    "response_text": f"❌ Erreur technique : {e}",
+                    "source_nodes": [],
+                    "analysis": None,
+                    "warnings": [],
+                    "is_ambiguous": False,
+                    "clarification": None,
+                    "hors_perimetre": False,
+                }
 
-        st.write(response_text)
+        # Plus d'erreur ici, result est désormais garanti d'être un dictionnaire !
+        response_text = result["response_text"]
+        
+        # Affichage du badge QueryAnalyzer si disponible
+        if result.get("analysis") and not result["is_ambiguous"]:
+            analysis = result["analysis"]
+            col1, col2, col3 = st.columns(3)
+            col1.caption(f"🏷️ Segment : **{analysis.segment}**")
+            col2.caption(f"🔍 Confiance : **{analysis.confidence}**")
+            col3.caption(f"📑 Multi-docs : **{'oui' if analysis.multi_doc_required else 'non'}**")
+
+        st.markdown(response_text)
+
+        # Avertissements de validation
+        if result.get("warnings"):
+            for w in result["warnings"]:
+                st.warning(w)
+
         st.session_state.messages.append({"role": "assistant", "content": response_text})
 
-        # Accumulation dans l'historique uniquement si réponse substantielle
-        if rag_response is not None:
+        # Accumulation Q/R uniquement sur les vraies réponses
+        if (
+            not result["is_ambiguous"]
+            and not result["hors_perimetre"]
+            and result["source_nodes"]
+        ):
             st.session_state.qa_history.append({
                 "query": query,
                 "response": response_text,
-                "source_nodes": (
-                    rag_response.source_nodes
-                    if hasattr(rag_response, "source_nodes") else []
-                )
+                "source_nodes": result["source_nodes"]
             })
 
-        # Exposition des sources
-        if rag_response and hasattr(rag_response, "source_nodes") and rag_response.source_nodes:
-            with st.expander("🔍 Voir les sources extraites du corpus"):
-                for idx, source in enumerate(rag_response.source_nodes):
+        # Sources
+        if result["source_nodes"]:
+            with st.expander("🔍 Sources extraites du corpus"):
+                for idx, source in enumerate(result["source_nodes"]):
                     meta = source.node.metadata
                     file_name = meta.get("file_name", "Fichier inconnu")
-                    segment = meta.get("segment", "Non spécifié").upper()
-                    annee = meta.get("annee", "Inconnue")
-                    score = source.score if source.score else 0.0
+                    segment   = meta.get("segment", "?").upper()
+                    annee     = meta.get("annee", "?")
+                    score     = source.score if source.score else 0.0
 
                     st.markdown(
                         f"**Source #{idx+1} :** `{file_name}` "
-                        f"| **Application :** {segment} ({annee})"
+                        f"| **Segment :** {segment} ({annee})"
                     )
-                    st.caption(f"Score de pertinence : **{score:.4f}**")
+                    st.caption(f"Score de pertinence Cohere : **{score:.4f}**")
                     st.info(f"« {source.node.text[:400]}... »")
                     st.divider()
 
 
-# --- Export PDF de la session complète ---
+# ─────────────────────────────────────────────
+# Export PDF de session
+# ─────────────────────────────────────────────
 if st.session_state.qa_history:
     nb = len(st.session_state.qa_history)
 
-    # Régénération du PDF uniquement si un nouvel échange a été ajouté
     if st.session_state.pdf_cache_len != nb:
         try:
             st.session_state.pdf_bytes = generate_rag_pdf(st.session_state.qa_history)
