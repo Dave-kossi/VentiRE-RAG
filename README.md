@@ -4,7 +4,7 @@
 
 ---
 
-# 📖 Présentation
+#  Présentation
 
 VentiRE est un copilote réglementaire basé sur un système **RAG (Retrieval-Augmented Generation)**.
 
@@ -21,7 +21,7 @@ Plutôt que de parcourir manuellement plusieurs documents réglementaires, l'uti
 
 ---
 
-# 🎯 Pourquoi VentiRE ?
+#  Pourquoi VentiRE ?
 
 Dans un projet de construction ou de rénovation, plusieurs réglementations peuvent s'appliquer simultanément.
 
@@ -40,7 +40,7 @@ VentiRE réduit cette recherche à quelques secondes.
 
 ---
 
-# 🚀 Fonctionnalités
+#  Fonctionnalités
 
 ✅ Interrogation en langage naturel
 
@@ -62,7 +62,7 @@ VentiRE réduit cette recherche à quelques secondes.
 
 ---
 
-# 📚 Corpus documentaire
+#  Corpus documentaire
 
 Le système s'appuie actuellement sur **6 documents réglementaires officiels**.
 
@@ -219,7 +219,7 @@ Le système préfère reconnaître les limites de son corpus plutôt que génér
 
 ---
 
-# 📊 Architecture du moteur RAG
+#  Architecture du moteur RAG
 
 Le moteur repose sur plusieurs étapes complémentaires :
 
@@ -234,7 +234,7 @@ Le moteur repose sur plusieurs étapes complémentaires :
 
 ---
 
-# 📈 Caractéristiques actuelles
+#  Caractéristiques actuelles
 
 | Élément | Valeur |
 |----------|---------|
@@ -339,7 +339,7 @@ python RAG_Engin.py "Quels polluants doivent être surveillés dans une crèche 
 
 ---
 
-# 📂 Structure du projet
+#  Structure du projet
 
 ```text
 VentiRE/
