@@ -35,9 +35,9 @@ Settings.embed_model = FastEmbedEmbedding(
 # assez haut pour que Mistral formule correctement en français sans rigidité excessive.
 try:
     Settings.llm = Ollama(model="gemma3:4b", request_timeout=650.0, temperature=0.1)
-    print("✅ gemma3:4b / gemma3:4b configuré avec succès.")
+    print(" gemma3:4b / gemma3:4b configuré avec succès.")
 except Exception as e:
-    print(f"⚠️ Impossible de configurer Ollama ({e}). Vérifiez qu'Ollama est démarré.")
+    print(f" Impossible de configurer Ollama ({e}). Vérifiez qu'Ollama est démarré.")
     Settings.llm = None
 
 # --- Seuils de performance ---
@@ -139,9 +139,9 @@ def load_rag_engine(storage_dir: str | Path = "./storage_re2020") -> RetrieverQu
             model="rerank-multilingual-v3.0"
         )
         node_postprocessors.append(reranker)
-        print("✅ Reranker Cohere actif (rerank-multilingual-v3.0, top_n=3).")
+        print("Reranker Cohere actif (rerank-multilingual-v3.0, top_n=3).")
     else:
-        print("⚠️ Clé COHERE_API_KEY absente — reranking désactivé.")
+        print(" Clé COHERE_API_KEY absente — reranking désactivé.")
 
     # Étape 2 : Filtre de pertinence minimum
     # Doit être APRÈS le reranker pour filtrer sur les scores Cohere (0-1)
@@ -151,7 +151,7 @@ def load_rag_engine(storage_dir: str | Path = "./storage_re2020") -> RetrieverQu
         similarity_cutoff=MIN_RELEVANCE_SCORE
     )
     node_postprocessors.append(score_filter)
-    print(f"✅ Filtre de pertinence actif (seuil minimum : {MIN_RELEVANCE_SCORE}).")
+    print(f" Filtre de pertinence actif (seuil minimum : {MIN_RELEVANCE_SCORE}).")
 
     query_engine = RetrieverQueryEngine.from_args(
         retriever=hybrid_retriever,
@@ -197,10 +197,10 @@ if __name__ == "__main__":
         print(response)
         print("===============\n")
     except FileNotFoundError as e:
-        print(f"❌ {e}")
+        print(f" {e} ")
         print("   → Relancez d'abord : python etape_2_indexing.py")
     except Exception as e:
-        print(f"❌ Erreur inattendue : {e}")import argparse
+        print(f" Erreur inattendue : {e} ")import argparse
 import os
 import warnings
 from pathlib import Path
@@ -237,9 +237,9 @@ Settings.embed_model = FastEmbedEmbedding(
 # assez haut pour que Mistral formule correctement en français sans rigidité excessive.
 try:
     Settings.llm = Ollama(model="mistral", request_timeout=650.0, temperature=0.1)
-    print("✅ Ollama / Mistral configuré avec succès.")
+    print(" Ollama / Mistral configuré avec succès.")
 except Exception as e:
-    print(f"⚠️ Impossible de configurer Ollama ({e}). Vérifiez qu'Ollama est démarré.")
+    print(f" Impossible de configurer Ollama ({e}). Vérifiez qu'Ollama est démarré.")
     Settings.llm = None
 
 # --- Seuils de performance ---
@@ -341,9 +341,9 @@ def load_rag_engine(storage_dir: str | Path = "./storage_re2020") -> RetrieverQu
             model="rerank-multilingual-v3.0"
         )
         node_postprocessors.append(reranker)
-        print("✅ Reranker Cohere actif (rerank-multilingual-v3.0, top_n=3).")
+        print(" Reranker Cohere actif (rerank-multilingual-v3.0, top_n=3).")
     else:
-        print("⚠️ Clé COHERE_API_KEY absente — reranking désactivé.")
+        print(" Clé COHERE_API_KEY absente — reranking désactivé.")
 
     # Étape 2 : Filtre de pertinence minimum
     # Doit être APRÈS le reranker pour filtrer sur les scores Cohere (0-1)
@@ -353,7 +353,7 @@ def load_rag_engine(storage_dir: str | Path = "./storage_re2020") -> RetrieverQu
         similarity_cutoff=MIN_RELEVANCE_SCORE
     )
     node_postprocessors.append(score_filter)
-    print(f"✅ Filtre de pertinence actif (seuil minimum : {MIN_RELEVANCE_SCORE}).")
+    print(f" Filtre de pertinence actif (seuil minimum : {MIN_RELEVANCE_SCORE}).")
 
     query_engine = RetrieverQueryEngine.from_args(
         retriever=hybrid_retriever,
@@ -399,7 +399,7 @@ if __name__ == "__main__":
         print(response)
         print("===============\n")
     except FileNotFoundError as e:
-        print(f"❌ {e}")
+        print(f" {e}")
         print("   → Relancez d'abord : python etape_2_indexing.py")
     except Exception as e:
-        print(f"❌ Erreur inattendue : {e}")
+        print(f" Erreur inattendue : {e}")
