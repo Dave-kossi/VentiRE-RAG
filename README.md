@@ -254,9 +254,9 @@ Le moteur repose sur plusieurs étapes complémentaires :
 Cloner le dépôt
 
 ```bash
-git clone https://github.com/Dave-kossi/VentiRE.git
+git clone https://github.com/Dave-kossi/VentiRE-RAG.git
 
-cd VentiRE
+cd VentiRE-RAG
 ```
 
 Créer un environnement virtuel
@@ -310,31 +310,31 @@ COHERE_API_KEY=xxxxxxxxxxxxxxxx
 ### 1. Parser les documents
 
 ```bash
-python etape_1_parsing.py
+python etape_1_parsing_pdf.py
 ```
 
 ### 2. Construire l'index
 
 ```bash
-python etape_2_indexing.py
+python etape_2_indexation.py
 ```
 
 ### 3. Lancer l'application
 
 ```bash
-streamlit run web_app.py
+streamlit run app.py
 ```
 
 ### 4. Utilisation en ligne de commande
 
 ```bash
-python RAG_Engin.py
+python rag_engine.py
 ```
 
 ou
 
 ```bash
-python RAG_Engin.py "Quels polluants doivent être surveillés dans une crèche ?"
+python rag_engine.py "Quels polluants doivent être surveillés dans une crèche ?"
 ```
 
 ---
@@ -342,16 +342,15 @@ python RAG_Engin.py "Quels polluants doivent être surveillés dans une crèche 
 #  Structure du projet
 
 ```text
-VentiRE/
-
-├── pdfs_a_traiter/
-├── data_source/
-├── storage_re2020/
-├── etape_1_parsing.py
-├── etape_2_indexing.py
-├── RAG_Engin.py
-├── web_app.py
-├── pdf_generator.py
+VentiRE-RAG/
+├── pdfs_a_traiter/            ← déposer ici les PDF réglementaires
+├── data_source/               ← Markdown produit par l'étape 1
+├── storage_re2020/            ← index produit par l'étape 2
+├── etape_1_parsing_pdf.py     ← étape 1 : PDF → Markdown (pymupdf4llm, 100 % local)
+├── etape_2_indexation.py      ← étape 2 : découpage, embeddings MiniLM, index vectoriel
+├── rag_engine.py              ← moteur RAG : recherche hybride BM25 + vecteurs, rerank, Gemma3:4b
+├── app.py                     ← interface Streamlit (questions-réponses, sources)
+├── export_pdf.py              ← export des réponses en PDF (fpdf2)
 ├── requirements.txt
 └── README.md
 ```

@@ -1,7 +1,7 @@
 import os
 import streamlit as st
-from RAG_Engin import load_rag_engine, run_french_rag_system
-from pdf_generator import generate_rag_pdf
+from rag_engine import load_rag_engine
+from export_pdf import generate_rag_pdf
 from datetime import datetime
 
 st.set_page_config(
@@ -42,6 +42,11 @@ if "qa_history" not in st.session_state:
 
 if "pdf_bytes" not in st.session_state:
     st.session_state.pdf_bytes = None
+@st.cache_resource(show_spinner="Chargement de l'index réglementaire…")
+def get_engine(storage_dir):
+    return load_rag_engine(storage_dir)
+
+
 if "pdf_cache_len" not in st.session_state:
     st.session_state.pdf_cache_len = 0
 
@@ -102,10 +107,10 @@ if query := st.chat_input("Posez votre question réglementaire..."):
                 if not os.path.exists(STORAGE_DIR):
                     raise FileNotFoundError(
                         "Dossier `./storage_re2020` introuvable. "
-                        "Relancez : python etape_2_indexing.py"
+                        "Relancez : python etape_2_indexation.py"
                     )
-                # 1. On récupère l'objet Response brut de LlamaIndex
-                raw_response = run_french_rag_system(query, STORAGE_DIR)
+                # 1. Moteur mis en cache : l'index n'est chargé qu'une fois par session serveur
+                raw_response = get_engine(STORAGE_DIR).query(query)
                 
                 # 2. On le convertit proprement en dictionnaire pour ton interface
                 result = {
