@@ -99,7 +99,7 @@ def parse_all_pdfs():
     if error_count:
         print(f" {error_count} document(s) en erreur — vérifiez les logs ci-dessus.")
     print(f" Fichiers Markdown disponibles dans : {OUTPUT_DIR}/")
-    print(" Vous pouvez maintenant lancer : python etape_2_indexing.py")
+    print(" Vous pouvez maintenant lancer : python path_2_indexing.py")
 
 
 if __name__ == "__main__":

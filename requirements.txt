@@ -35,7 +35,7 @@ pathlib2>=2.3.7
 # ============================================================
 # 1. Ollama (LLM local) — à installer séparément :
 #    https://ollama.ai
-#    ollama pull mistral
+#    ollama pull gemma3:4b
 #    ollama serve
 #
 # 2. Cohere API (reranking — optionnel) :

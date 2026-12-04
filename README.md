@@ -254,9 +254,9 @@ Le moteur repose sur plusieurs étapes complémentaires :
 Cloner le dépôt
 
 ```bash
-git clone https://github.com/Dave-kossi/VentiRE.git
+git clone https://github.com/Dave-kossi/VentiRE-RAG.git
 
-cd VentiRE
+cd VentiRE-RAG
 ```
 
 Créer un environnement virtuel
@@ -310,13 +310,13 @@ COHERE_API_KEY=xxxxxxxxxxxxxxxx
 ### 1. Parser les documents
 
 ```bash
-python etape_1_parsing.py
+python path_1_llamaparse.py
 ```
 
 ### 2. Construire l'index
 
 ```bash
-python etape_2_indexing.py
+python path_2_indexing.py
 ```
 
 ### 3. Lancer l'application
@@ -347,8 +347,8 @@ VentiRE/
 ├── pdfs_a_traiter/
 ├── data_source/
 ├── storage_re2020/
-├── etape_1_parsing.py
-├── etape_2_indexing.py
+├── path_1_llamaparse.py
+├── path_2_indexing.py
 ├── RAG_Engin.py
 ├── web_app.py
 ├── pdf_generator.py

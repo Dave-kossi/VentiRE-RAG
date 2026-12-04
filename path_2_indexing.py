@@ -176,7 +176,7 @@ def parse_nodes_hybrid(documents: list) -> tuple:
 def build_global_knowledge_base():
     if not DATA_DIR.exists() or not any(DATA_DIR.iterdir()):
         print(f"Erreur : Le dossier '{DATA_DIR}' est vide ou inexistant.")
-        print("   Lancez d'abord : python etape_1_parsing.py")
+        print("   Lancez d'abord : python path_1_llamaparse.py")
         return
 
     # Nettoyage de l'ancien index avant réindexation complète
