@@ -58,25 +58,25 @@ def parse_all_pdfs():
     pdf_files = list(PDF_DIR.glob("*.pdf"))
 
     if not pdf_files:
-        print(f"📁 Aucun fichier PDF trouvé dans {PDF_DIR}. Déposez-y vos documents.")
+        print(f" Aucun fichier PDF trouvé dans {PDF_DIR}. Déposez-y vos documents.")
         return
 
-    print(f"📚 {len(pdf_files)} document(s) détecté(s) — parsing 100% local (pymupdf4llm).")
-    print("ℹ️  Aucune clé API requise, aucune donnée envoyée à un service cloud.\n")
+    print(f" {len(pdf_files)} document(s) détecté(s) — parsing 100% local (pymupdf4llm).")
+    print(" Aucune clé API requise, aucune donnée envoyée à un service cloud.\n")
 
     success_count = 0
     error_count = 0
 
     for pdf_path in pdf_files:
         output_md_path = OUTPUT_DIR / f"{pdf_path.stem}.md"
-        print(f"🚀 [Parsing] Traitement de : {pdf_path.name} ...")
+        print(f" [Parsing] Traitement de : {pdf_path.name} ...")
 
         try:
             # Parsing principal : PDF → Markdown structuré
             md_text = parse_pdf_to_markdown(pdf_path)
 
             if not md_text or len(md_text.strip()) < 100:
-                print(f"⚠️  Attention : contenu extrait très court pour {pdf_path.name}.")
+                print(f"  Attention : contenu extrait très court pour {pdf_path.name}.")
                 print(f"   → Ce PDF est peut-être scanné (images). Vérifiez manuellement le .md généré.")
 
             # Sauvegarde avec encodage UTF-8 (pymupdf4llm gère nativement l'UTF-8)
@@ -86,20 +86,20 @@ def parse_all_pdfs():
 
             # Log de contrôle : taille du fichier généré
             size_kb = output_md_path.stat().st_size / 1024
-            print(f"✅ Converti avec succès → {output_md_path.name} ({size_kb:.1f} Ko)")
+            print(f" Converti avec succès → {output_md_path.name} ({size_kb:.1f} Ko)")
             success_count += 1
 
         except Exception as e:
-            print(f"❌ Erreur lors du traitement de {pdf_path.name} : {e}")
+            print(f" Erreur lors du traitement de {pdf_path.name} : {e}")
             error_count += 1
 
     # Résumé final
     print(f"\n{'='*50}")
-    print(f"✅ {success_count} document(s) converti(s) avec succès.")
+    print(f" {success_count} document(s) converti(s) avec succès.")
     if error_count:
-        print(f"❌ {error_count} document(s) en erreur — vérifiez les logs ci-dessus.")
-    print(f"📂 Fichiers Markdown disponibles dans : {OUTPUT_DIR}/")
-    print("➡️  Vous pouvez maintenant lancer : python etape_2_indexing.py")
+        print(f" {error_count} document(s) en erreur — vérifiez les logs ci-dessus.")
+    print(f" Fichiers Markdown disponibles dans : {OUTPUT_DIR}/")
+    print(" Vous pouvez maintenant lancer : python etape_2_indexing.py")
 
 
 if __name__ == "__main__":
