@@ -25,7 +25,7 @@ BASE_DIR = Path(__file__).resolve().parent
 
 print("--- [Copilote] Initialisation des composants locaux (MiniLM Multilingue & Gemma3:4b) ---")
 
-# ALIGNEMENT CRITIQUE : modèle identique à path_2_indexing.py
+# ALIGNEMENT CRITIQUE : modèle identique à etape_2_indexation.py
 # Un mismatch ici casse silencieusement tout le retrieval dense
 Settings.embed_model = FastEmbedEmbedding(
     model_name="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
@@ -203,6 +203,6 @@ if __name__ == "__main__":
         print("===============\n")
     except FileNotFoundError as e:
         print(f"Erreur : {e}")
-        print("   → Relancez d'abord : python path_2_indexing.py")
+        print("   → Relancez d'abord : python etape_2_indexation.py")
     except Exception as e:
         print(f"Erreur inattendue : {e}")

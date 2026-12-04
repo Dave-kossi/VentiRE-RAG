@@ -176,7 +176,7 @@ def parse_nodes_hybrid(documents: list) -> tuple:
 def build_global_knowledge_base():
     if not DATA_DIR.exists() or not any(DATA_DIR.iterdir()):
         print(f"Erreur : Le dossier '{DATA_DIR}' est vide ou inexistant.")
-        print("   Lancez d'abord : python path_1_llamaparse.py")
+        print("   Lancez d'abord : python etape_1_parsing_pdf.py")
         return
 
     # Nettoyage de l'ancien index avant réindexation complète
@@ -238,7 +238,7 @@ def build_global_knowledge_base():
 
     print(f"\nBase de connaissances prete.")
     print(f"   {len(all_nodes)} chunks indexes depuis {len(documents)} document(s).")
-    print("   Lancez maintenant : streamlit run web_app.py")
+    print("   Lancez maintenant : streamlit run app.py")
 
 
 if __name__ == "__main__":
