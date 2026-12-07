@@ -3,8 +3,7 @@ from pathlib import Path
 
 import pymupdf4llm
 
-# Aucune clé API requise — pipeline 100% local et open source
-# LlamaParse (cloud payant) remplacé par pymupdf4llm (MIT License)
+# remplacé par pymupdf4llm (MIT License)
 # pymupdf4llm utilise PyMuPDF en interne : meilleur parseur PDF Python
 # pour les documents techniques avec tableaux et mise en page complexe.
 
